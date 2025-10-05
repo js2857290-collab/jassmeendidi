@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday Jassmeen Didi 💜👑</title>
+<!-- Load Tone.js for reliable, in-browser music and sound effects -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+<style>
+  /* Color Palette: BTS Purple/Space + One Piece Gold/Adventure */
+  :root{
+    --bg1:#0d001a;
+    --accent-purple:#c18eff; /* BTS Purple */
+    --accent-gold:#ffd166; /* One Piece Gold */
+    --countdown-color: #ff5577; /* Bright, exciting color */
+    --text-color: rgba(255, 255, 255, 0.95);
+  }
+
+  /* Full screen setup */
+  html,body{
+    height:100%;
+    width:100%;
+    margin:0;
+    font-family:'Inter', system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial;
+    background:
+      radial-gradient(1200px 600px at 10% 10%, rgba(193,142,255,0.12), transparent 50%),
+      radial-gradient(900px 400px at 80% 80%, rgba(255,209,102,0.05), transparent 60%),
+      linear-gradient(180deg, var(--bg1), #050014);
+    color:var(--text-color);
+    overflow:hidden;
+  }
+  .wrap{
+    width: 100vw; /* Full viewport width */
+    height: 100vh; /* Full viewport height */
+    margin: 0;
+    padding:0;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+  }
+  .card{
+    position:relative;
+    overflow:hidden;
+    width: 100%; /* Full width of wrap */
+    height: 100%; /* Full height of wrap */
+    border-radius:0; /* Full screen, no corners */
+    box-shadow:0 0 80px rgba(0,0,0,0.8); /* Adjusted shadow */
+    background:linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.1));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    /* Parallax/Interaction setup */
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease-out; /* Smooth movement */
+  }
+
+  /* Slideshow Stage */
+  .stage{position:absolute;inset:0;display:grid;place-items:center}
+  .slide{
+    position:absolute;
+    inset:4% 6%;
+    border-radius:16px;
+    overflow:hidden;
+    background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.05));
+    display:block;
+    box-shadow:inset 0 0 100px rgba(0,0,0,0.4), 0 10px 40px rgba(0,0,0,0.5);
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+    cursor: default;
+  }
+  .slide.active{opacity: 1;}
+
+  .slide img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    /* Default position for all images */
+    object-position: center center; 
+    transform:scale(1.06);
+    animation: ken 16s ease-in-out infinite;
+    
+    /* --- Picture Clarity Enhancement --- */
+    image-rendering: optimizeSpeed; /* Use this to prioritize rendering speed/crispness */
+    image-rendering: -moz-crisp-edges; 
+    image-rendering: -webkit-optimize-contrast; 
+    image-rendering: optimize-contrast; 
+    -ms-interpolation-mode: nearest-neighbor; /* IE fallback */
+  }
+
+  @keyframes ken{
+    0%{transform:scale(1.06) translateY(0)}
+    50%{transform:scale(1.12) translateY(-6%)}
+    100%{transform:scale(1.06) translateY(0)}
+  }
+
+  /* Overlay Text/Titles & Actions */
+  .overlay{
+    position:absolute;
+    left:8%;
+    bottom:8%;
+    right:8%;
+    z-index:12;
+    text-shadow:0 0 20px rgba(0,0,0,0.9);
+    pointer-events: none; /* Allows clicks to pass through by default */
+  }
+
+  h1, h2{
+    font-size: clamp(36px, 6vw, 68px);
+    margin:0 0 8px;
+    color: var(--accent-purple);
+    line-height:1.1;
+    font-weight: 900;
+  }
+  h1 .glow{
+    background:linear-gradient(90deg,#fff 0%, var(--accent-purple) 30%, var(--accent-gold) 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 5px rgba(255,255,255,0.4));
+  }
+  
+  /* --- Emoji Clarity Enhancement --- */
+  .map-emoji-glow {
+    text-shadow: 0 0 10px #ffffff, 0 0 20px var(--accent-gold);
+    font-size: 1.2em; /* Make it slightly bigger than surrounding text */
+    display: inline-block;
+  }
+
+  p{
+    font-size:clamp(16px, 2.5vw, 24px);
+    margin:0;
+    color:rgba(255,255,255,0.9);
+    font-weight: 300;
+    line-height: 1.4;
+    max-width: 800px;
+  }
+
+  /* Action Button (Next/Reveal) */
+  .action-button{
+    margin-top:20px;
+    padding: 10px 24px;
+    background: var(--accent-gold);
+    color: var(--bg1);
+    border: none;
+    border-radius: 8px;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255, 209, 102, 0.4);
+    transition: all 0.3s ease;
+    pointer-events: auto; /* Re-enable clicks for buttons */
+  }
+  .action-button:hover{
+    background: #ffecb3;
+    transform: translateY(-2px);
+  }
+
+  /* Start Overlay, Countdown Overlay styles remain the same */
+  .start-overlay, .countdown-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg1);
+    transition: opacity 1s ease-out;
+  }
+  .start-text {
+      color: var(--text-color);
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      margin-bottom: 20px;
+      text-align: center;
+  }
+
+  .countdown-number {
+    font-size: 15vw;
+    font-weight: 900;
+    color: var(--countdown-color);
+    text-shadow: 0 0 30px var(--countdown-color);
+    opacity: 0; /* Starts hidden */
+    transform: scale(0.5); /* Starts small */
+  }
+  
+  /* --- PULSE KEYFRAMES for the countdown numbers to appear --- */
+  @keyframes pulse {
+    0% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1.1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+
+  /* Final Stage elements */
+  .stage-message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.5); /* Slightly darker overlay for emphasis */
+    z-index: 15;
+    transition: opacity 1s;
+  }
+
+  .message-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid var(--accent-purple);
+    color: var(--text-color);
+    padding: 12px 18px;
+    margin: 20px 0;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    width: clamp(250px, 80%, 500px);
+    transition: border-color 0.3s;
+  }
+  .message-input:focus {
+    outline: none;
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.5);
+  }
+
+  .final-message-text {
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: bold;
+    color: var(--accent-gold);
+    margin-top: 30px;
+    text-shadow: 0 0 20px rgba(255, 209, 102, 0.8);
+    opacity: 0;
+    animation: fadeInScale 2s forwards;
+  }
+
+  @keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Confetti Styles (Simple CSS-only dots) */
+  .confetti {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: var(--accent-purple);
+    border-radius: 50%;
+    opacity: 0;
+    animation: confetti-fall 3s linear forwards;
+  }
+  /* Define multiple colors for variety */
+  .confetti-piece:nth-child(3n+1) { background-color: var(--accent-gold); }
+  .confetti-piece:nth-child(3n+2) { background-color: #fff; }
+  .confetti-piece:nth-child(3n+3) { background-color: var(--accent-purple); }
+
+  @keyframes confetti-fall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+
+</style>
+</head>
+<body>
+
+<div id="app" class="wrap">
+  <!-- 1. Music Start Overlay -->
+  <div id="startOverlay" class="start-overlay">
+    <div class="start-text">Tap to start the birthday groove! 🥳</div>
+    <button id="startButton" class="action-button">START ADVENTURE</button>
+  </div>
+
+  <!-- 2. Countdown Overlay -->
+  <div id="countdownOverlay" class="countdown-overlay" style="display: none; opacity: 1;">
+    <div id="countdownNumber" class="countdown-number"></div>
+  </div>
+
+  <!-- Main Content (Full Screen) -->
+  <div class="card" id="mainContent" style="opacity: 0; transform: translateZ(0);">
+    <!-- Starfield Canvas -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Slide Stage -->
+    <div class="stage">
+      <div id="slideA" class="slide active"></div>
+      <div id="slideB" class="slide"></div>
+    </div>
+
+    <!-- Final Message Stage (Hidden initially) -->
+    <div id="finalStage" class="stage-message" style="display:none; opacity: 0;">
+      <h2>You've Reached the Grand Line! 👑</h2>
+      <p style="font-size: 1.5rem; margin-bottom: 30px;">
+        Leave a personal message for Jassmeen Didi to end this journey!
+      </p>
+      <input type="text" id="customMessageInput" maxlength="50" placeholder="Type a special message (50 chars max)..." class="message-input">
+      <button id="showSurpriseButton" class="action-button">Reveal Surprise!</button>
+      <div id="finalMessageDisplay" class="final-message-text" style="display:none;"></div>
+      <!-- Confetti container -->
+      <div id="confettiContainer" class="confetti"></div>
+    </div>
+
+    <!-- 
+    *** Music Source: Must be named 'birthday_music.mp4' and placed in the same folder! ***
+    -->
+    <video id="bgVideo" loop preload="auto" muted style="position: absolute; top: -100px; left: -100px; opacity: 0; width: 1px; height: 1px;">
+      <source src="birthday_music.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+
+    <!-- Main Text Overlay (Next Slide button removed for auto-advance) -->
+    <div class="overlay" id="mainOverlay">
+      <h1 id="slideTitle">
+        <span class="glow">Happy Birthday, Jassmeen Didi</span> 💜👑
+      </h1>
+      <p id="slideMessage">
+        "Borahae!" 💜 May your next journey be as exciting as the Grand Line!
+        You are the best Pirate Queen in the world. Enjoy your special day!
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  /*
+  =============================================================================
+  TONE.JS SETUP (For Sound Effects and BGM)
+  =============================================================================
+  */
+  let countdownSound;
+  // Get the new video element for BGM
+  const bgVideo = document.getElementById('bgVideo');
+
+  function setupAudio() {
+    // Tone.js is still used for countdown sound effects
+    countdownSound = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "square" },
+      envelope: { attack: 0.005, decay: 0.1, sustain: 0.0, release: 0.1 }
+    }).toDestination();
+  }
+
+  function playBGM() {
+    if (bgVideo) {
+      // Unmute the video before playing it, relying on the user's click gesture.
+      bgVideo.muted = false;
+      
+      if (bgVideo.querySelector('source') && bgVideo.querySelector('source').src) {
+          bgVideo.play().catch(error => {
+            console.error("Autoplay failed:", error);
+            console.log("Attempting play() failed. Check file name and location.");
+          });
+      } else {
+        console.error("Error: Video source not found in the <video> element.");
+      }
+    }
+  }
+
+  function playCountdownTick(count) {
+    if (countdownSound) {
+        if (count > 0) {
+            countdownSound.triggerAttackRelease("C5", "16n");
+        } else {
+            // Final exciting sound for "🎉"
+            countdownSound.triggerAttackRelease(["C6", "E6", "G6"], "4n");
+        }
+    }
+  }
+
+  /*
+  =============================================================================
+  SLIDESHOW DATA & LOGIC
+  =============================================================================
+  */
+  // The image file names are set based on your uploads.
+  const SLIDESHOW_CONTENT = [
+    {
+      // --- MAP EMOJI ENHANCEMENT APPLIED HERE ---
+      title: 'Our Journey Begins... <span class="map-emoji-glow">🗺️</span>',
+      message: 'Happy Birthday, Jassmeen Didi! This slideshow captures just a few moments from our shared adventure.',
+      image: 'WhatsApp Image 2025-10-05 at 1.43.19 PM.jpeg' 
+    },
+    {
+      title: 'For the ARMY Queen 👑',
+      message: 'Wishing you the best year filled with new music, light sticks, and endless "Borahae" moments! You deserve all the good things.',
+      image: 'WhatsApp Image 2025-10-04 at 8.26.22 PM.jpeg'
+    },
+    {
+      title: 'Grand Line Adventures! 💜',
+      message: 'May you always be sailing toward your biggest dreams and discovering your personal "One Piece" treasure! Keep smiling, Pirate Queen!',
+      image: 'WhatsApp Image 2025-10-04 at 10.05.03 PM.jpeg'
+    }
+  ];
+  let currentSlideIndex = -1;
+  const loopDuration = 10000; // 10 seconds per slide
+  let slideTimer = null;
+
+  // DOM Elements
+  const sA = document.getElementById('slideA');
+  const sB = document.getElementById('slideB');
+  const slideTitle = document.getElementById('slideTitle');
+  const slideMessage = document.getElementById('slideMessage');
+  const finalStage = document.getElementById('finalStage');
+  const mainContent = document.getElementById('mainContent');
+  const mainOverlay = document.getElementById('mainOverlay');
+
+
+  function advanceSlide() {
+    // Check if we are at the end of the content
+    if (currentSlideIndex >= SLIDESHOW_CONTENT.length - 1) {
+      clearInterval(slideTimer); // Stop the timer
+      endSlideshow(); // Go to the final interactive stage
+      return;
+    }
+
+    currentSlideIndex++; // Advance the index
+
+    const nextContent = SLIDESHOW_CONTENT[currentSlideIndex];
+    const isOdd = currentSlideIndex % 2 !== 0;
+
+    // Determine which slide container holds the content for the current index
+    const currentActiveSlide = isOdd ? sB : sA;
+    // Determine which slide container will be used to preload the next image
+    const nextInactiveSlide = isOdd ? sA : sB;
+
+    // 1. Update text overlay (using innerHTML to allow the new emoji span)
+    slideTitle.innerHTML = `<span class="glow">${nextContent.title}</span>`;
+    slideMessage.textContent = nextContent.message;
+
+    // 2. Perform the crossfade transition
+    nextInactiveSlide.classList.remove('active');
+    currentActiveSlide.classList.add('active');
+
+
+    // 3. Preload the *next* image (if it exists) into the now inactive slide
+    const preloadedIndex = currentSlideIndex + 1;
+    if (preloadedIndex < SLIDESHOW_CONTENT.length) {
+      const preloadedContent = SLIDESHOW_CONTENT[preloadedIndex];
+      const imgElement = new Image();
+      imgElement.src = preloadedContent.image;
+      imgElement.alt = preloadedContent.title;
+      
+      // Ensure all subsequent images use default position (center center)
+      imgElement.style.objectPosition = 'center center'; 
+
+      const halfDuration = loopDuration / 2; // 5000ms
+      // Ensure the Ken Burns animation starts at the correct point for the crossfade effect
+      imgElement.style.animationDelay = preloadedIndex % 2 === 0 ? '0ms' : `-${halfDuration}ms`;
+
+      nextInactiveSlide.innerHTML = '';
+      nextInactiveSlide.appendChild(imgElement);
+    }
+  }
+
+  function startSlideshow() {
+    if (SLIDESHOW_CONTENT.length < 1) return;
+
+    // Load first slide content and text
+    const firstContent = SLIDESHOW_CONTENT[0];
+
+    const firstImg = new Image();
+    firstImg.src = firstContent.image;
+    firstImg.alt = firstContent.title;
+    firstImg.style.animationDelay = '0ms';
+    
+    // Set object-position to center center
+    firstImg.style.objectPosition = 'center center'; 
+
+    sA.innerHTML = '';
+    sA.appendChild(firstImg);
+    sA.classList.add('active');
+
+    // Use innerHTML to set the title content with the emoji span
+    slideTitle.innerHTML = `<span class="glow">${firstContent.title}</span>`;
+    slideMessage.textContent = firstContent.message;
+    currentSlideIndex = 0;
+
+    // Preload the second slide (if it exists) into the hidden slideB
+    if (SLIDESHOW_CONTENT.length > 1) {
+        const secondContent = SLIDESHOW_CONTENT[1];
+        const secondImg = new Image();
+        secondImg.src = secondContent.image;
+        secondImg.alt = secondContent.title;
+        secondImg.style.objectPosition = 'center center'; // Default position for subsequent slides
+        // Set its animation delay to half the loop duration for continuous effect
+        secondImg.style.animationDelay = `-${loopDuration/2}ms`;
+        sB.innerHTML = '';
+        sB.appendChild(secondImg);
+    }
+
+    // Start the automatic advance timer
+    slideTimer = setInterval(advanceSlide, loopDuration);
+
+    // If there's only one slide, go straight to the end stage after 10 seconds
+    if (SLIDESHOW_CONTENT.length === 1) {
+        slideTimer = setTimeout(endSlideshow, loopDuration);
+    }
+  }
+
+  function endSlideshow() {
+    // Hide main text overlay (which contains titles/messages)
+    mainOverlay.style.opacity = 0;
+    setTimeout(() => { mainOverlay.style.display = 'none'; }, 1000);
+
+    // Show final interactive stage
+    finalStage.style.display = 'flex';
+    setTimeout(() => { finalStage.style.opacity = 1; }, 50);
+
+
+    const surpriseButton = document.getElementById('showSurpriseButton');
+    const messageInput = document.getElementById('customMessageInput');
+    const finalMessageDisplay = document.getElementById('finalMessageDisplay');
+
+    surpriseButton.onclick = () => {
+      // --- UPDATED DEFAULT SECRET MESSAGE HERE ---
+      const message = messageInput.value.trim() || "Happy Birthday Jassmeen Didi WGM";
+      messageInput.style.display = 'none';
+      surpriseButton.style.display = 'none';
+
+      finalMessageDisplay.textContent = message;
+      finalMessageDisplay.style.display = 'block';
+
+      // Start the confetti and final sound
+      triggerConfetti();
+      playCountdownTick(0); // Use the final chime sound
+    };
+  }
+
+  /*
+  =============================================================================
+  INITIALIZATION & STARTUP FLOW
+  =============================================================================
+  */
+  const startOverlay = document.getElementById('startOverlay');
+  const countdownOverlay = document.getElementById('countdownOverlay');
+  const countdownNumber = document.getElementById('countdownNumber');
+
+  // Called when the user clicks the start button
+  async function startApp() {
+    startOverlay.style.opacity = 0;
+    setTimeout(() => { startOverlay.style.display = 'none'; }, 1000);
+
+    // Start audio context (needed for countdown sound effects)
+    await Tone.start();
+    
+    // Start the visual countdown
+    startCountdown();
+  }
+
+  function startCountdown() {
+    countdownOverlay.style.display = 'grid';
+    let count = 3;
+
+    const timer = setInterval(() => {
+      if (count > 0) {
+        countdownNumber.textContent = count;
+        // Apply the pulse animation (now defined in CSS)
+        countdownNumber.style.animation = 'none';
+        void countdownNumber.offsetWidth;
+        countdownNumber.style.animation = 'pulse 1s ease-out forwards';
+        playCountdownTick(count);
+        count--;
+      } else {
+        clearInterval(timer);
+        countdownNumber.textContent = '🎉';
+        countdownNumber.style.animation = 'pulse 1s ease-out forwards';
+        playCountdownTick(0); // Play final chime
+
+        // After the final animation, hide countdown and show main content
+        setTimeout(() => {
+          countdownOverlay.style.opacity = 0;
+          mainContent.style.opacity = 1;
+          mainContent.style.transform = 'translateZ(0) rotateY(0) rotateX(0)';
+          
+          // --- Start BGM here, right before the slideshow begins ---
+          playBGM(); 
+          
+          startSlideshow(); // Start the main event!
+          setTimeout(() => { countdownOverlay.style.display = 'none'; }, 1000);
+        }, 1000);
+      }
+    }, 1000);
+  }
+
+  /*
+  =============================================================================
+  INTERACTIVE EFFECTS (Parallax & Confetti)
+  =============================================================================
+  */
+  const card = document.getElementById('mainContent');
+
+  function handleMouseMove(e) {
+    if (mainContent.style.opacity === '0') return; // Skip if main content is hidden
+
+    // Calculate rotation values based on mouse position relative to viewport center
+    const rect = card.getBoundingClientRect();
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const x = e.clientX - rect.left - centerX;
+    const y = e.clientY - rect.top - centerY;
+
+    // Max rotation in degrees
+    const maxRot = 1.5;
+
+    // Calculate normalized rotation
+    const rotateY = (-x / centerX) * maxRot;
+    const rotateX = (y / centerY) * maxRot;
+
+    card.style.transform = `perspective(1000px) rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
+  }
+
+  // Fallback for mobile (touch) - use touch position
+  function handleTouchMove(e) {
+      if (e.touches.length > 0) {
+          handleMouseMove({
+              clientX: e.touches[0].clientX,
+              clientY: e.touches[0].clientY,
+          });
+      }
+  }
+
+
+  function triggerConfetti() {
+    const container = document.getElementById('confettiContainer');
+    const colors = [
+      'var(--accent-purple)',
+      'var(--accent-gold)',
+      '#fff'
+    ];
+    const pieceCount = 60;
+
+    for (let i = 0; i < pieceCount; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = `${Math.random() * 100}vw`;
+      piece.style.width = `${Math.random() * 8 + 4}px`;
+      piece.style.height = piece.style.width;
+      piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDelay = `${Math.random() * 0.5}s`;
+      piece.style.animationDuration = `${Math.random() * 2 + 2}s`;
+      container.appendChild(piece);
+    }
+    // Clean up confetti pieces after animation
+    setTimeout(() => {
+        container.innerHTML = '';
+    }, 3000);
+  }
+
+
+  /*
+  =============================================================================
+  STARFIELD ANIMATION (Background visual effect)
+  =============================================================================
+  */
+  function startStarfield() {
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let W, H, maxStars = 100;
+    let stars = [];
+
+    function resizeCanvas() {
+      W = canvas.width = canvas.clientWidth;
+      H = canvas.height = canvas.clientHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Star initialization
+    for (let i = 0; i < maxStars; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        radius: Math.random() * 1.5 + 0.5,
+        velocity: Math.random() * 0.05 + 0.01,
+        color: `rgba(255, 255, 255, ${Math.random() * 0.8 + 0.2})`
+      });
+    }
+
+    // Draw function
+    function draw() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+      ctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < maxStars; i++) {
+        const s = stars[i];
+
+        // Update star position (moving left-to-right for a subtle drift)
+        s.x += s.velocity;
+        if (s.x > W) s.x = 0;
+
+        // Draw the star
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2, false);
+        ctx.fillStyle = s.color;
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = s.radius * 2;
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  }
+
+  // Event Listeners
+  document.getElementById('startButton').addEventListener('click', startApp);
+
+  // Parallax listeners (added to the card element for localized movement)
+  document.addEventListener('mousemove', handleMouseMove);
+  document.addEventListener('touchmove', handleTouchMove);
+
+
+  // Initial load
+  window.onload = () => {
+    setupAudio();
+    startStarfield();
+  };
+</script>
+</body>
+</html>
